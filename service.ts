@@ -108,7 +108,12 @@ if (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY && !CONFIG.SUPABASE_KEY.includes(
 // ================= SERVER SETUP =================
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: "*", methods: ["GET", "POST"] } });
+const io = new Server(server, { 
+    cors: { origin: "*", methods: ["GET", "POST"] },
+    allowEIO3: true,
+    pingTimeout: 60000,
+    pingInterval: 25000
+});
 
 
 app.use(cors());
@@ -975,6 +980,7 @@ function startWhatsApp() {
 
 
 io.on('connection', (socket) => {
+    console.log(`[SOCKET] Neural Bridge Connected: ${socket.id} from ${socket.handshake.headers.origin || 'unknown'}`);
     socket.emit('stage-update', WA_STATUS);
     socket.emit('ai-status', isAutoReplyActive);
     socket.emit('dashboard-stats', dashboardStats);

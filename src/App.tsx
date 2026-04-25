@@ -447,17 +447,19 @@ const App: React.FC = () => {
     };
 
     const onConnect = () => {
+        console.log('[SOCKET] System Connected Signal Received');
         setIsSocketConnected(true);
         socket.emit('cmd-status-check');
-        // ... (existing socket context sync) ...
+        
+        // Push local context to server for AI sync
         const instructions = localStorage.getItem('mnf_ai_system_instructions');
-        const socialFb = localStorage.getItem('mnf_social_fb');
-        const socialTt = localStorage.getItem('mnf_social_tt');
-        // ...
+        if (instructions) socket.emit('cmd-update-ai-context', { instructions });
+        
         void syncLiveSlotsToAi();
     };
 
     const onDisconnect = () => {
+        console.log('[SOCKET] System Disconnected Signal Received');
         setIsSocketConnected(false);
     };
 
@@ -467,6 +469,11 @@ const App: React.FC = () => {
     socket.on('ai-config-update', handleAiConfig);
     socket.on('admin-info', handleAdminInfo); 
     socket.on('ai-booking-confirmed', handleAutoBooking);
+
+    // Initial State Check: If already connected, trigger onConnect logic
+    if (socket.connected) {
+        onConnect();
+    }
 
     return () => {
         clearInterval(interval);
