@@ -82,7 +82,7 @@ if (!process.env.PORT) process.env.PORT = DEFAULT_ENV.PORT;
 
 
 const CONFIG = {
-    API_KEY: process.env.API_KEY,
+    API_KEY: process.env.GEMINI_API_KEY || process.env.API_KEY,
     SUPABASE_URL: process.env.SUPABASE_URL || DEFAULT_ENV.SUPABASE_URL,
     SUPABASE_KEY: process.env.SUPABASE_KEY,
     PORT: parseInt(process.env.PORT || '3000')
@@ -90,7 +90,7 @@ const CONFIG = {
 
 
 console.log('--- MNF NEURAL CORE STARTUP ---');
-console.log(`[SYSTEM] Key Check: ${CONFIG.API_KEY ? '✅ SECURE' : '❌ MISSING'}`);
+console.log(`[SYSTEM] Key Check: ${(CONFIG.API_KEY && CONFIG.API_KEY !== DEFAULT_ENV.API_KEY) ? '✅ CUSTOM KEY LOADED' : '❌ USING DEFAULT/NO KEY'}`);
 
 
 // ================= SUPABASE CONNECTION =================
@@ -825,12 +825,24 @@ function startWhatsApp() {
   client = new Client({
     authStrategy: new LocalAuth({ clientId: 'mnf-neural-v7', dataPath: './.wwebjs_auth' }),
     puppeteer: { 
-        headless: true, // Visual Browser Mode Disabled
-        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu', '--disable-dev-shm-usage'],
+        headless: true,
+        args: [
+            '--no-sandbox', 
+            '--disable-setuid-sandbox', 
+            '--disable-gpu', 
+            '--disable-dev-shm-usage',
+            '--disable-extensions',
+            '--disable-features=IsolateOrigins,site-per-process',
+            '--no-first-run',
+            '--no-zygote',
+            '--single-process'
+        ],
         executablePath: process.env.CHROME_BIN || undefined,
     },
-    qrMaxRetries: 5
+    qrMaxRetries: 10
   });
+
+  console.log('[WHATSAPP] Initializing client...');
 
 
   client.on('qr', (qr) => {

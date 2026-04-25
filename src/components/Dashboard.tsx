@@ -61,8 +61,9 @@ const Dashboard: React.FC = () => {
   const [adminName, setAdminName] = useState('Admin');
   const [adminImage, setAdminImage] = useState('');
   
-  const [waStatus, setWaStatus] = useState<'online' | 'offline'>('offline');
   const [isSocketConnected, setIsSocketConnected] = useState(socket.connected);
+  const [waStatus, setWaStatus] = useState<'online' | 'offline'>('offline');
+  const [waStage, setWaStage] = useState<string>('OFFLINE');
 
   useEffect(() => {
     const loadData = () => {
@@ -115,6 +116,7 @@ const Dashboard: React.FC = () => {
     };
 
     const handleWaStage = (stage: string) => {
+        setWaStage(stage);
         setWaStatus(stage === 'READY' ? 'online' : 'offline');
         localStorage.setItem('wa_connected', stage === 'READY' ? 'true' : 'false');
     };
@@ -142,7 +144,8 @@ const Dashboard: React.FC = () => {
     };
   }, []);
 
-  const isSystemOnline = isSocketConnected && waStatus === 'online';
+  const isSystemOnline = isSocketConnected; // System is online if socket is connected
+  const isWaOnline = waStatus === 'online';
 
   return (
     <div className="space-y-4 animate-in fade-in duration-500 max-w-7xl mx-auto pb-8 p-2">
@@ -232,21 +235,21 @@ const Dashboard: React.FC = () => {
             <div className="flex items-center gap-2 z-10 w-full">
                 <button 
                     onClick={() => navigate('/whatsapp')}
-                    className={`flex-1 px-3 py-2 rounded-xl border flex items-center gap-2 transition-all hover:scale-105 active:scale-95 ${waStatus === 'online' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}
+                    className={`flex-1 px-3 py-2 rounded-xl border flex items-center gap-2 transition-all hover:scale-105 active:scale-95 ${isWaOnline ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}
                 >
-                    <div className={`w-2 h-2 rounded-full shrink-0 ${waStatus === 'online' ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`}></div>
+                    <div className={`w-2 h-2 rounded-full shrink-0 ${isWaOnline ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`}></div>
                     <div className="text-left min-w-0">
                         <p className="text-[8px] font-black uppercase tracking-widest opacity-60 leading-none mb-0.5 truncate">WhatsApp AI</p>
                         <p className="text-[10px] font-black leading-none uppercase truncate">
-                            {waStatus === 'online' ? 'ONLINE' : 'OFFLINE'}
+                            {isWaOnline ? 'ONLINE' : (waStage === 'SCAN_QR' ? 'SCAN QR' : 'OFFLINE')}
                         </p>
                     </div>
                 </button>
-                <div className={`flex-1 px-3 py-2 rounded-xl border flex items-center gap-2 ${isSystemOnline ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-slate-800 border-slate-700 text-slate-500'}`}>
-                    <Activity size={12} className="shrink-0" />
+                <div className={`flex-1 px-3 py-2 rounded-xl border flex items-center gap-2 ${isSocketConnected ? 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400' : 'bg-red-500/10 border-red-500/20 text-red-400'}`}>
+                    <Activity size={12} className={`shrink-0 ${isSocketConnected ? 'text-indigo-400' : 'text-red-400'}`} />
                     <div className="min-w-0">
-                        <p className="text-[8px] font-black uppercase tracking-widest opacity-60 leading-none mb-0.5 truncate">System</p>
-                        <p className="text-[10px] font-black leading-none uppercase truncate">{isSystemOnline ? 'CONNECTED' : 'OFFLINE'}</p>
+                        <p className="text-[8px] font-black uppercase tracking-widest opacity-60 leading-none mb-0.5 truncate">Backend</p>
+                        <p className="text-[10px] font-black leading-none uppercase truncate">{isSocketConnected ? 'CONNECTED' : 'DISCONNECTED'}</p>
                     </div>
                 </div>
             </div>
@@ -277,8 +280,8 @@ const Dashboard: React.FC = () => {
                 </h3>
                 <div className="space-y-2">
                     <CompactCheck label="Database Kernel" ok={isSocketConnected} />
-                    <CompactCheck label="WhatsApp Bridge" ok={waStatus === 'online'} />
-                    <CompactCheck label="Auto-Reply AI" ok={isSystemOnline} />
+                    <CompactCheck label="WhatsApp Bridge" ok={isWaOnline} />
+                    <CompactCheck label="Auto-Reply AI" ok={isWaOnline && isSocketConnected} />
                 </div>
             </div>
             
